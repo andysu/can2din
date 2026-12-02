@@ -117,4 +117,21 @@ class CoreTest {
         assertEquals(null, Core.pickIpv4(listOf("lo" to listOf("127.0.0.1"))))
         assertEquals(null, Core.pickIpv4(emptyList()))
     }
+
+    @Test
+    fun parseIpAddrOutput() {
+        val out = """
+            1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+            12: eth0@if3    inet 198.51.100.3/24 brd 198.51.100.255 scope global eth0
+            31: wlan0    inet 203.0.113.7/24 brd 203.0.113.255 scope global wlan0\       valid_lft forever
+            garbage line
+        """.trimIndent()
+        val parsed = Core.parseIpAddr(out)
+        assertEquals(
+            listOf("lo" to listOf("127.0.0.1"), "eth0" to listOf("198.51.100.3"), "wlan0" to listOf("203.0.113.7")),
+            parsed
+        )
+        assertEquals("203.0.113.7", Core.pickIpv4(parsed))
+        assertEquals(emptyList<Pair<String, List<String>>>(), Core.parseIpAddr(""))
+    }
 }

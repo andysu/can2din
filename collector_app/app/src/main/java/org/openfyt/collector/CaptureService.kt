@@ -356,18 +356,29 @@ class CaptureService : Service() {
         null
     }
 
-    private fun localIpv4(): String? = try {
-        val list = NetworkInterface.getNetworkInterfaces().toList()
-            .filter { it.isUp }
-            .map { nif ->
-                nif.name to nif.inetAddresses.toList()
-                    .filterIsInstance<Inet4Address>()
-                    .map { it.hostAddress ?: "" }
-            }
-        Core.pickIpv4(list)
-    } catch (e: Exception) {
-        Log.w(TAG, "interfaces", e)
-        null
+    /**
+     * IP ГП. Без дозволу INTERNET getNetworkInterfaces() повертає null,
+     * тому основне джерело — `ip -4 -o addr show` через root.
+     */
+    private fun localIpv4(): String? {
+        val viaJava = try {
+            val interfaces: java.util.Enumeration<NetworkInterface>? =
+                NetworkInterface.getNetworkInterfaces()
+            interfaces?.toList().orEmpty()
+                .filter { it.isUp }
+                .map { nif ->
+                    nif.name to nif.inetAddresses.toList()
+                        .filterIsInstance<Inet4Address>()
+                        .map { it.hostAddress ?: "" }
+                }
+                .let { Core.pickIpv4(it) }
+        } catch (e: Exception) {
+            Log.w(TAG, "interfaces", e)
+            null
+        }
+        if (viaJava != null) return viaJava
+        val output = runRootOutput("ip -4 -o addr show") ?: return null
+        return Core.pickIpv4(Core.parseIpAddr(output))
     }
 
     private fun writeProps(dir: File) {

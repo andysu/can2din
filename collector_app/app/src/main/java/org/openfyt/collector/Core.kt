@@ -97,4 +97,21 @@ object Core {
         }
         return null
     }
+
+    /**
+     * Розбір виводу `ip -4 -o addr show` у пари (інтерфейс, адреси).
+     * Рядок: `3: wlan0    inet 198.51.100.7/24 brd ... scope global wlan0`.
+     */
+    fun parseIpAddr(output: String): List<Pair<String, List<String>>> {
+        val result = LinkedHashMap<String, MutableList<String>>()
+        for (line in output.lineSequence()) {
+            val parts = line.trim().split(Regex("\\s+"))
+            val inet = parts.indexOf("inet")
+            if (parts.size < 4 || inet < 2 || inet + 1 >= parts.size) continue
+            val name = parts[1].removeSuffix(":").substringBefore("@")
+            val address = parts[inet + 1].substringBefore("/")
+            if (isIpv4(address)) result.getOrPut(name) { mutableListOf() }.add(address)
+        }
+        return result.map { it.key to it.value.toList() }
+    }
 }
