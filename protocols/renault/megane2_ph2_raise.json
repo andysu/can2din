@@ -5,12 +5,43 @@
     "model": "Megane",
     "generation": "II Phase 2",
     "years": "2006-2009",
-    "notes": "Зовнішня температура з'являється на мультимедійній шині лише при підключеному штатному верхньому дисплеї (AFFA2++/AFFA3). VIN шиною не передається."
+    "notes": "Canbox Raise G-Renault-RZ-61-0016-B2, варіант у ГП RZC(Raise) > Renault > Megane II > 2006 (перевірено також Megane > Turkey.HIGH — ті самі кадри). Canbox передає лише кнопки керма, версію і незмінні кадри 0x71/0x73; дверей, світла, заднього ходу, зовнішньої температури (0x28) і даних двигуна не передає, у тому числі при підключеному штатному верхньому дисплеї. Фари й задній хід ГП бере з окремих дротів. VIN шиною не передається."
   },
   "canbox": {
     "vendor": "raise",
-    "fyt_callback": null
+    "fyt_callback": "CAR_0402_RZC_XP1_RENAULT_KeLeiJia"
   },
-  "status": "draft",
-  "frames": []
+  "status": "partial",
+  "frames": [
+    {
+      "cmd_type": "0x20",
+      "name": "Кнопки керма (01 гучн+, 02 гучн-, 06 mute, 07 верхня ліва, 09 верхня права, 16 нижня торцева, 03 коліщатко від себе, 04 коліщатко до себе)",
+      "fields": [
+        { "name": "key_code", "byte": 0, "length_bits": 8, "update_code": null },
+        { "name": "pressed", "byte": 1, "bit": 0, "length_bits": 1, "update_code": null }
+      ]
+    },
+    {
+      "cmd_type": "0x71",
+      "name": "Налаштування авто (функції новіших Renault); на Megane II незмінний 80 00 00 00 02 00 00 BA 32 00",
+      "fields": [
+        { "name": "flag_144", "byte": 0, "bit": 7, "length_bits": 1, "update_code": 144 },
+        { "name": "rear_parking_assist", "byte": 0, "bit": 0, "length_bits": 1, "update_code": 104 },
+        { "name": "front_parking_assist", "byte": 0, "bit": 1, "length_bits": 1, "update_code": 103 },
+        { "name": "instrument_color", "byte": 4, "length_bits": 8, "update_code": 135 }
+      ]
+    },
+    {
+      "cmd_type": "0x73",
+      "name": "Налаштування сидінь/комфорту; на Megane II усі нулі",
+      "fields": []
+    },
+    {
+      "cmd_type": "0x7F",
+      "name": "Рядок версії Canbox (ASCII, напр. G-Renault-RZ-61-0016-B2)",
+      "fields": [
+        { "name": "version_ascii_first_byte", "byte": 0, "length_bits": 8, "update_code": null }
+      ]
+    }
+  ]
 }
