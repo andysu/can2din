@@ -11,6 +11,7 @@ object Core {
     const val MIN_FREE_BYTES = 300L * 1024 * 1024
     const val SCHEMA_VERSION = 1
     const val ADB_PORT = 5555
+    const val STOP_BY_USER = "зупинено користувачем"
 
     private val MARKER_CLEAN = Regex("[^A-Z0-9_]+")
     private val PROP_PREFIXES = listOf(
@@ -114,4 +115,12 @@ object Core {
         }
         return result.map { it.key to it.value.toList() }
     }
+
+    /**
+     * Причина зупинки після винятку в циклі читання logcat.
+     * Якщо запис уже зупинено (stillRunning = false), виняток — наслідок destroy() процесу
+     * (напр. «read interrupted»), і причину, задану при зупинці, треба зберегти.
+     */
+    fun stopReasonAfterError(stillRunning: Boolean, current: String?, message: String?): String =
+        if (!stillRunning && !current.isNullOrBlank()) current else "помилка: $message"
 }

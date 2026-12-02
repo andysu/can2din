@@ -69,7 +69,7 @@ adb pull /sdcard/FYTCanbus ./logs
 | `props.txt` | `getprop`, лише build/FYT/CAN-ключі, без `serial`/`mac` |
 | `oem/fyt.prop`, `oem/config.txt` | копії з `/oem/app/` |
 | `manifest.json` | прошивка, час, root, перелік файлів із розмірами та SHA-256 |
-| `status.txt` | журнал запуску: шлях, стан root, причина зупинки |
+| `status.txt` | журнал запуску: шлях, стан root, причина зупинки («зупинено користувачем» після кнопки «Стоп», інакше текст помилки) |
 
 Якщо тека `/sdcard/FYTCanbus` недоступна (немає дозволу), дані пишуться в
 `Android/data/org.openfyt.collector/files/FYTCanbus/`; фактичний шлях є в

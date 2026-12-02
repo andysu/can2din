@@ -18,6 +18,7 @@
 | [patcher/](patcher/) | `inject_patch.py` — вставляє виклик хука в локально розпакований `com.syu.ms.apk` |
 | [tools/adb_dump.sh](tools/adb_dump.sh) | Збір технічного дампу з ГП через ADB |
 | [tools/public_guard.py](tools/public_guard.py) | Перевірка файлів перед комітом і публікацією |
+| [tools/hooklog2csv.py](tools/hooklog2csv.py) | Кадри Canbox з `logcat` (хук `OpenFytCan` або штатний тег `CAN`) → CSV з перевіркою контрольної суми |
 | [collector_app/](collector_app/) | Автономний збірник логів і файлів `/oem` на ГП (Kotlin, без сторонніх бібліотек) |
 | [tests/](tests/) | Unit-тести патчера та перевірка профілів |
 
@@ -45,6 +46,15 @@ adb connect <IP_магнітоли>:5555
 ```
 
 Скрипт збирає `getprop`, `fyt.prop`, `config.txt` і копії `com.syu.ms.apk` / `com.syu.canbus.apk` у вказану теку. Тека `work/` ігнорується Git.
+
+### Кадри Canbox у CSV
+
+```bash
+adb logcat -v time -s OpenFytCan | python3 tools/hooklog2csv.py > frames.csv
+python3 tools/hooklog2csv.py session-*/logcat-*.txt --cmd 0x20 -o keys.csv
+```
+
+Читає рядки хука `RawCanHook` (`RX 2E <cmd> <len> <дані> <CS>`) і штатного журналу `com.syu.ms` (тег `CAN`, `SOUL :<cmd> <len> <дані>`, без заголовка й суми). Колонки: час, джерело, напрямок, `cmd`, `len`, дані, контрольна сума і чи вона правильна. `--cmd` фільтрує за типом кадру (можна кілька разів), `--source hook|soul` — за джерелом.
 
 ### Патчер
 

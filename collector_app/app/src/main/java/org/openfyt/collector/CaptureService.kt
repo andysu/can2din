@@ -124,7 +124,7 @@ class CaptureService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_STOP -> stopCapture("вручну")
+            ACTION_STOP -> stopCapture(Core.STOP_BY_USER)
             ACTION_MARKER -> {
                 if (running) {
                     addMarker(intent.getStringExtra(EXTRA_MARKER) ?: "MARK")
@@ -232,8 +232,9 @@ class CaptureService : Service() {
             }
             if (running) stopReason = "logcat завершився"
         } catch (e: Exception) {
-            stopReason = "помилка: ${e.message}"
-            Log.e(TAG, "capture failed", e)
+            val wasRunning = running
+            stopReason = Core.stopReasonAfterError(wasRunning, stopReason, e.message)
+            if (wasRunning) Log.e(TAG, "capture failed", e)
         } finally {
             finishSession(dir)
         }

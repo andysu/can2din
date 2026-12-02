@@ -134,4 +134,15 @@ class CoreTest {
         assertEquals("203.0.113.7", Core.pickIpv4(parsed))
         assertEquals(emptyList<Pair<String, List<String>>>(), Core.parseIpAddr(""))
     }
+
+    @Test
+    fun userStopKeepsReasonAfterInterruptedRead() {
+        assertEquals(Core.STOP_BY_USER, Core.stopReasonAfterError(false, Core.STOP_BY_USER, "read interrupted"))
+    }
+
+    @Test
+    fun errorWhileRunningIsReported() {
+        assertEquals("помилка: broken pipe", Core.stopReasonAfterError(true, null, "broken pipe"))
+        assertEquals("помилка: x", Core.stopReasonAfterError(false, null, "x"))
+    }
 }
