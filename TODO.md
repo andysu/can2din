@@ -22,7 +22,7 @@
 - [ ] Уточнити `docs/UART_PROTOCOL.md` (контрольна сума, `cmdType`) за результатами аналізу — контрольну суму внесено 2026-12-02, `cmdType` ще ні
 - [ ] Отримати через публікацію заповнені `docs/UPDATE_CODES.md` і `protocols/renault/megane2_ph2_raise.json`
 - [ ] Написати `org.openfyt.canbus.RawCanHook` (сирі фрейми → Broadcast Intent, читання JSON-правил)
-- [ ] Визначити цільовий клас/метод для `inject_patch.py` і перевірити патч на пристрої — ціль визначено (`CanbusTypeXP1.onReceive`, перед `onHandle`), перевірка на ГП попереду
+- [x] Визначити цільовий клас/метод для `inject_patch.py` і перевірити патч на пристрої — `CanbusTypeXP1.onReceive`, перед `onHandle`; перевірено на ГП 2026-12-02
 
 ## Етап 4: APK-збирач «FYT Canbus Collector» (погоджено 2026-12-02)
 Підхід: без заміни системних APK — читання `/oem` і `logcat` з root; додаток автономний, пише файли в `/sdcard/FYTCanbus/`, користувач забирає їх вручну. ADB до ГП на етапі розробки немає.
