@@ -19,10 +19,10 @@
 
 ## Етап 3: Smali-хук і патчер
 Залежить від аналізу в приватному репо (Callback-клас Renault Raise, формат фрейму).
-- [ ] Уточнити `docs/UART_PROTOCOL.md` (контрольна сума, `cmdType`) за результатами аналізу
+- [ ] Уточнити `docs/UART_PROTOCOL.md` (контрольна сума, `cmdType`) за результатами аналізу — контрольну суму внесено 2026-12-02, `cmdType` ще ні
 - [ ] Отримати через публікацію заповнені `docs/UPDATE_CODES.md` і `protocols/renault/megane2_ph2_raise.json`
 - [ ] Написати `org.openfyt.canbus.RawCanHook` (сирі фрейми → Broadcast Intent, читання JSON-правил)
-- [ ] Визначити цільовий клас/метод для `inject_patch.py` і перевірити патч на пристрої
+- [ ] Визначити цільовий клас/метод для `inject_patch.py` і перевірити патч на пристрої — ціль визначено (`CanbusTypeXP1.onReceive`, перед `onHandle`), перевірка на ГП попереду
 
 ## Етап 4: APK-збирач «FYT Canbus Collector» (погоджено 2026-12-02)
 Підхід: без заміни системних APK — читання `/oem` і `logcat` з root; додаток автономний, пише файли в `/sdcard/FYTCanbus/`, користувач забирає їх вручну. ADB до ГП на етапі розробки немає.
@@ -44,7 +44,7 @@
 
 ### Хук сирих кадрів Raise у logcat (погоджено 2026-12-02)
 Патч `com.syu.ms`: виклик `RawCanHook.onFrame([BII)V` перед `DataCanbus.sCanbus.onHandle(...)` у `CanbusTypeXP1.onReceive`; хук пише `Log.i("OpenFytCan", "RX <hex>")` у `try/catch`. Підпис — platform-ключем AOSP, якщо його відбиток збігається з підписом APK. Збірка й ключі — у приватному репо / поза Git.
-- [ ] `inject_patch.py`: вставка перед заданим викликом у методі, кілька регістрів (`invoke-static {vA, vB, vC}` / `/range`), тести
-- [ ] `patcher/smali_hooks/org/openfyt/canbus/RawCanHook.smali` (`onFrame([BII)V`, logcat), перевірка `public_guard`
+- [x] `inject_patch.py`: вставка перед заданим викликом у методі, кілька регістрів (`invoke-static {vA, vB, vC}` / `/range`), тести
+- [x] `patcher/smali_hooks/org/openfyt/canbus/RawCanHook.smali` (`onFrame([BII)V`, logcat), перевірка `public_guard`
 - [ ] Опційно: хук TX у `CanbusTypeXP1.write`
-- [ ] README патчера; `docs/UART_PROTOCOL.md` — контрольна сума підтверджена
+- [x] README патчера; `docs/UART_PROTOCOL.md` — контрольна сума підтверджена

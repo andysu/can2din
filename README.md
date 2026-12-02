@@ -48,15 +48,19 @@ adb connect <IP_магнітоли>:5555
 
 ### Патчер
 
+Для Raise (`CanbusTypeXP1`) хук ставиться перед кожним викликом `onHandle` у парсері кадрів:
+
 ```bash
-apktool d work/dump/com.syu.ms.apk -o work/ms_src
+apktool d -r work/dump/com.syu.ms.apk -o work/ms_src
 python3 patcher/inject_patch.py work/ms_src \
-    --class com/syu/module/canbus/<Клас> \
-    --method '<метод з сигнатурою>' \
-    --register p1
+    --class module/canbus/analysis/CanbusTypeXP1 \
+    --method 'onReceive([B)V' \
+    --before-call 'Lmodule/canbus/CanbusBase;->onHandle([BII)V'
 ```
 
-Скрипт додає виклик `org.openfyt.canbus.RawCanHook.onFrame([B)V` на початку вказаного методу і копіює хуки з `patcher/smali_hooks/`. Цільовий клас і метод для Renault Raise ще не визначені (етап 3 у TODO). Після патчу APK треба зібрати (`apktool b`) і підписати.
+`--before-call` передає хуку ті самі аргументи, що й виклик (без `this`), і викликає `org.openfyt.canbus.RawCanHook.onFrame(<ті самі параметри>)V`. Режим `--register p1[,p2,...]` (з `--hook-method`) вставляє виклик на початку методу. Скрипт копіює хуки з `patcher/smali_hooks/`; повторний запуск нічого не змінює.
+
+`RawCanHook` пише кожен прийнятий кадр у `logcat` з тегом `OpenFytCan` (`RX 2E <cmd> <len> <дані> <CS>`). Після патчу APK збирають (`apktool b`), вирівнюють (`zipalign`) і підписують тим самим ключем, що й оригінал (`com.syu.ms` працює з `sharedUserId=android.uid.system`). Ключі, APK і скрипт збирання в цей репозиторій не входять.
 
 ## Тести
 
