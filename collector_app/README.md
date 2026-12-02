@@ -12,7 +12,9 @@ Root (Magisk) потрібен, щоб читати `logcat` інших проц
 
 Потрібні JDK 17–21, Android SDK з `platforms;android-36` і `build-tools;36.0.0`,
 Gradle 9.6 (AGP 9.5.3). Gradle wrapper у репозиторії не зберігається, бо
-`public_guard` блокує `.jar`; використовуйте встановлений Gradle 9.6.
+`public_guard` блокує `.jar`. На машині розробки Gradle 9.6.0 встановлено
+локально: `~/.local/share/gradle-9.6.0`, у `PATH` — `~/.local/bin/gradle`
+(дистрибутив звірено з офіційною SHA-256).
 
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-21-temurin-jdk
