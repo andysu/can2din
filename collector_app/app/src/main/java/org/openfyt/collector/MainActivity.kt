@@ -16,10 +16,12 @@ import android.widget.Toast
 class MainActivity : Activity() {
 
     private lateinit var statusView: TextView
+    private lateinit var adbView: TextView
     private val handler = Handler(Looper.getMainLooper())
     private val refresh = object : Runnable {
         override fun run() {
             statusView.text = statusText()
+            adbView.text = CaptureService.adbText
             handler.postDelayed(this, 1_000)
         }
     }
@@ -108,6 +110,28 @@ class MainActivity : Activity() {
                 "Дозвіл root видається Magisk один раз."
         }
         root.addView(hint)
+
+        root.addView(sectionTitle("Налагодження по Wi-Fi"))
+        adbView = TextView(this).apply {
+            setTextColor(0xFF80CBC4.toInt())
+            textSize = 20f
+            setPadding(0, 0, 0, dp(8))
+            text = CaptureService.adbText
+        }
+        root.addView(adbView)
+
+        val adbRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        adbRow.addView(button("Увімкнути ADB", 1f) { CaptureService.adbOn(this) })
+        adbRow.addView(button("Вимкнути ADB", 1f) { CaptureService.adbOff(this) })
+        root.addView(adbRow)
+
+        val adbHint = TextView(this).apply {
+            setTextColor(0xFF9E9E9E.toInt())
+            textSize = 14f
+            text = "На ноутбуці: adb connect <адреса вище>\n" +
+                "Порт закривається сам після перезавантаження ГП."
+        }
+        root.addView(adbHint)
 
         setContentView(ScrollView(this).apply { addView(root) })
     }

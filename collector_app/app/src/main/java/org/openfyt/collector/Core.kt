@@ -10,6 +10,7 @@ object Core {
     const val MAX_LOG_BYTES = 100L * 1024 * 1024
     const val MIN_FREE_BYTES = 300L * 1024 * 1024
     const val SCHEMA_VERSION = 1
+    const val ADB_PORT = 5555
 
     private val MARKER_CLEAN = Regex("[^A-Z0-9_]+")
     private val PROP_PREFIXES = listOf(
@@ -64,4 +65,36 @@ object Core {
 
     fun formatMegabytes(bytes: Long): String =
         String.format(Locale.US, "%.1f МБ", bytes / 1024.0 / 1024.0)
+
+    /** Команда для root-шелла: відкрити або закрити TCP-порт adbd. */
+    fun adbCommand(enable: Boolean): String =
+        "setprop service.adb.tcp.port ${if (enable) ADB_PORT else 0}; stop adbd; start adbd"
+
+    fun adbAddress(ip: String, port: Int = ADB_PORT): String = "$ip:$port"
+
+    fun isIpv4(value: String): Boolean {
+        val parts = value.trim().split(".")
+        if (parts.size != 4) return false
+        return parts.all { part ->
+            part.isNotEmpty() && part.length <= 3 && part.all { it.isDigit() } && part.toInt() in 0..255
+        }
+    }
+
+    /**
+     * Адреса для підключення: спершу wlan, далі eth, далі будь-який не-loopback IPv4.
+     * Чиста функція, тому покрита тестами без Android.
+     */
+    fun pickIpv4(interfaces: List<Pair<String, List<String>>>): String? {
+        for (preferred in listOf("wlan0", "wlan1", "eth0")) {
+            val found = interfaces.firstOrNull { it.first == preferred }
+                ?.second?.firstOrNull { isIpv4(it) }
+            if (found != null) return found.trim()
+        }
+        for ((name, addresses) in interfaces) {
+            if (name == "lo") continue
+            val found = addresses.firstOrNull { isIpv4(it) && !it.trim().startsWith("127.") }
+            if (found != null) return found.trim()
+        }
+        return null
+    }
 }

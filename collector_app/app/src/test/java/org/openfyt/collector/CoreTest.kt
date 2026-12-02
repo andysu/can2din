@@ -74,4 +74,47 @@ class CoreTest {
         assertEquals("1.0 МБ", Core.formatMegabytes(1024L * 1024L))
         assertEquals("0.5 МБ", Core.formatMegabytes(512L * 1024L))
     }
+
+    @Test
+    fun adbCommandsSetAndClearPort() {
+        assertEquals(
+            "setprop service.adb.tcp.port 5555; stop adbd; start adbd",
+            Core.adbCommand(true)
+        )
+        assertEquals(
+            "setprop service.adb.tcp.port 0; stop adbd; start adbd",
+            Core.adbCommand(false)
+        )
+    }
+
+    @Test
+    fun adbAddressHasPort() {
+        assertEquals("192.0.2.5:5555", Core.adbAddress("192.0.2.5"))
+        assertEquals("198.51.100.2:5037", Core.adbAddress("198.51.100.2", 5037))
+    }
+
+    @Test
+    fun ipv4Validation() {
+        assertTrue(Core.isIpv4("203.0.113.7"))
+        assertTrue(Core.isIpv4("0.0.0.0"))
+        assertTrue(Core.isIpv4("255.255.255.255")) // public-guard: allow
+        assertFalse(Core.isIpv4("256.1.1.1"))
+        assertFalse(Core.isIpv4("192.168.1"))
+        assertFalse(Core.isIpv4("fe80::1"))
+        assertFalse(Core.isIpv4("999999999999.1.1.1"))
+        assertFalse(Core.isIpv4(""))
+    }
+
+    @Test
+    fun ipv4PrefersWlanAndSkipsLoopback() {
+        val list = listOf(
+            "lo" to listOf("127.0.0.1"),
+            "eth0" to listOf("198.51.100.3"),
+            "wlan0" to listOf("fe80::1", "203.0.113.7")
+        )
+        assertEquals("203.0.113.7", Core.pickIpv4(list))
+        assertEquals("198.51.100.3", Core.pickIpv4(list.filter { it.first != "wlan0" }))
+        assertEquals(null, Core.pickIpv4(listOf("lo" to listOf("127.0.0.1"))))
+        assertEquals(null, Core.pickIpv4(emptyList()))
+    }
 }

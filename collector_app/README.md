@@ -33,6 +33,29 @@ gradle :app:assembleDebug :app:testDebugUnitTest
    дозвіл `su` (позначити «запам'ятати»). Після цього працює автозапуск.
 4. У заводських налаштуваннях `3368` увімкнути CAN Log / Print Canbus Data.
 
+## ADB по Wi-Fi
+
+У ГП лише USB-хости (роз'єми «мама»), тому звичайний USB-ADB недоступний.
+Розділ «Налагодження по Wi-Fi» на екрані застосунку вмикає порт через root:
+
+```
+setprop service.adb.tcp.port 5555; stop adbd; start adbd
+```
+
+Після цього на екрані видно адресу, а з ноутбука в тій самій мережі:
+
+```bash
+adb connect <IP_ГП>:5555
+adb devices
+adb pull /sdcard/FYTCanbus ./logs
+```
+
+Перше підключення показує на ГП діалог підтвердження ключа — «Дозволити»
+й «Always allow from this computer». «Вимкнути ADB» повертає порт у `0`;
+після перезавантаження ГП ADB закритий завжди, бо `service.adb.tcp.port`
+не зберігається. Дозвіл `INTERNET` застосунку не потрібен: адресу він читає
+з `NetworkInterface`, а слухає порт системний `adbd`.
+
 ## Що пише
 
 Тека `/sdcard/FYTCanbus/session-YYYYMMDD-HHMMSS/`:

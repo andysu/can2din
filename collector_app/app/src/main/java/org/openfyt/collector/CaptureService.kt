@@ -22,6 +22,8 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
+import java.net.Inet4Address
+import java.net.NetworkInterface
 import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -35,6 +37,8 @@ class CaptureService : Service() {
         const val ACTION_START = "org.openfyt.collector.action.START"
         const val ACTION_STOP = "org.openfyt.collector.action.STOP"
         const val ACTION_MARKER = "org.openfyt.collector.action.MARKER"
+        const val ACTION_ADB_ON = "org.openfyt.collector.action.ADB_ON"
+        const val ACTION_ADB_OFF = "org.openfyt.collector.action.ADB_OFF"
         const val EXTRA_MARKER = "marker"
 
         private const val CHANNEL_ID = "capture"
@@ -62,6 +66,18 @@ class CaptureService : Service() {
         var rootAvailable: Boolean? = null
             private set
 
+        @Volatile
+        var adbEnabled = false
+            private set
+
+        @Volatile
+        var adbText = "ADB вимкнено"
+            private set
+
+        @Volatile
+        var adbBusy = false
+            private set
+
         fun start(context: Context) {
             val intent = Intent(context, CaptureService::class.java).setAction(ACTION_START)
             context.startForegroundService(intent)
@@ -74,6 +90,14 @@ class CaptureService : Service() {
         fun marker(context: Context, name: String) {
             context.startService(Intent(context, CaptureService::class.java)
                 .setAction(ACTION_MARKER).putExtra(EXTRA_MARKER, name))
+        }
+
+        fun adbOn(context: Context) {
+            context.startService(Intent(context, CaptureService::class.java).setAction(ACTION_ADB_ON))
+        }
+
+        fun adbOff(context: Context) {
+            context.startService(Intent(context, CaptureService::class.java).setAction(ACTION_ADB_OFF))
         }
     }
 
@@ -108,6 +132,14 @@ class CaptureService : Service() {
                     stopSelf()
                     return START_NOT_STICKY
                 }
+            }
+            ACTION_ADB_ON -> {
+                setAdb(true)
+                return START_NOT_STICKY
+            }
+            ACTION_ADB_OFF -> {
+                setAdb(false)
+                return START_NOT_STICKY
             }
             else -> {
                 if (!running) startCapture() else notifyState()
@@ -273,6 +305,69 @@ class CaptureService : Service() {
             Log.w(TAG, "su недоступний", e)
             false
         }
+    }
+
+    /** Вмикає або вимикає ADB по TCP. Порт не зберігається між завантаженнями. */
+    private fun setAdb(enable: Boolean) {
+        if (adbBusy) return
+        adbBusy = true
+        adbText = if (enable) "ADB: вмикаю…" else "ADB: вимикаю…"
+        notifyState()
+        thread(name = "adb") {
+            val expected = if (enable) Core.ADB_PORT.toString() else "0"
+            val output = runRootOutput("${Core.adbCommand(enable)}; getprop service.adb.tcp.port")
+            val reported = output?.lineSequence()
+                ?.map { it.trim() }
+                ?.lastOrNull { it.isNotEmpty() }
+            val applied = reported == expected
+            val ip = if (enable && applied) localIpv4() else null
+            adbEnabled = enable && applied
+            adbText = when {
+                !applied -> "ADB: не вдалось (потрібен root)"
+                !enable -> "ADB вимкнено"
+                ip == null -> "ADB увімкнено, IP не визначено"
+                else -> "ADB: ${Core.adbAddress(ip)}"
+            }
+            sessionDir?.let { dir ->
+                writeStatus(dir, "adb " + when {
+                    adbEnabled -> "on ${ip ?: "?"}:${Core.ADB_PORT}"
+                    enable -> "не вдалось увімкнути"
+                    else -> "off"
+                })
+            }
+            adbBusy = false
+            notifyState()
+            if (!running) stopSelf()
+        }
+    }
+
+    /** Виконує команду від root і повертає її вивід; null — якщо root недоступний. */
+    private fun runRootOutput(command: String): String? = try {
+        val proc = ProcessBuilder("su", "-c", command).redirectErrorStream(true).start()
+        val finished = proc.waitFor(20, TimeUnit.SECONDS)
+        if (!finished) {
+            proc.destroy()
+            null
+        } else {
+            proc.inputStream.bufferedReader().use { it.readText() }
+        }
+    } catch (e: Exception) {
+        Log.w(TAG, "root command", e)
+        null
+    }
+
+    private fun localIpv4(): String? = try {
+        val list = NetworkInterface.getNetworkInterfaces().toList()
+            .filter { it.isUp }
+            .map { nif ->
+                nif.name to nif.inetAddresses.toList()
+                    .filterIsInstance<Inet4Address>()
+                    .map { it.hostAddress ?: "" }
+            }
+        Core.pickIpv4(list)
+    } catch (e: Exception) {
+        Log.w(TAG, "interfaces", e)
+        null
     }
 
     private fun writeProps(dir: File) {
