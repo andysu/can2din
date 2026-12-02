@@ -18,7 +18,7 @@
 | [patcher/](patcher/) | `inject_patch.py` — вставляє виклик хука в локально розпакований `com.syu.ms.apk` |
 | [tools/adb_dump.sh](tools/adb_dump.sh) | Збір технічного дампу з ГП через ADB |
 | [tools/public_guard.py](tools/public_guard.py) | Перевірка файлів перед комітом і публікацією |
-| [collector_app/](collector_app/) | Майбутній Android-додаток для збору профілів і CAN-логів |
+| [collector_app/](collector_app/) | Автономний збірник логів і файлів `/oem` на ГП (Kotlin, без сторонніх бібліотек) |
 | [tests/](tests/) | Unit-тести патчера та перевірка профілів |
 
 ## Що сюди не потрапляє

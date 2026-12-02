@@ -1,0 +1,6 @@
+# Локальні артефакти збірки
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
