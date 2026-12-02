@@ -40,3 +40,4 @@
 - [ ] Перемикач «Налагодження по Wi-Fi» (`setprop service.adb.tcp.port`), показ IP ГП, тести ядра
 - [ ] Прибрати реальні IP з README і тестів (public_guard), зібрати APK 0.2.0
 - [ ] Перевірити на ГП: `adb connect` з ноутбука, вимкнення порту
+- [ ] 0.2.1: IP ГП не визначався (`getNetworkInterfaces()` = null без дозволу `INTERNET`, лог 2026-12-02) — брати адресу через root `ip -4 -o addr show`, тести розбору
