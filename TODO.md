@@ -20,7 +20,7 @@
 ## Етап 3: Smali-хук і патчер
 Залежить від аналізу в приватному репо (Callback-клас Renault Raise, формат фрейму).
 - [ ] Уточнити `docs/UART_PROTOCOL.md` (контрольна сума, `cmdType`) за результатами аналізу — контрольну суму внесено 2026-12-02, `cmdType` ще ні
-- [ ] Отримати через публікацію заповнені `docs/UPDATE_CODES.md` і `protocols/renault/megane2_ph2_raise.json`
+- [x] Отримати через публікацію заповнені `docs/UPDATE_CODES.md` і `protocols/renault/megane2_ph2_raise.json` — 2026-12-02 (`81989e3`)
 - [ ] Написати `org.openfyt.canbus.RawCanHook` (сирі фрейми → Broadcast Intent, читання JSON-правил)
 - [x] Визначити цільовий клас/метод для `inject_patch.py` і перевірити патч на пристрої — `CanbusTypeXP1.onReceive`, перед `onHandle`; перевірено на ГП 2026-12-02
 
