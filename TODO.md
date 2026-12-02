@@ -37,10 +37,10 @@
 
 ### Collector 0.2.0: Wi-Fi ADB (погоджено 2026-12-02)
 У ГП лише USB-хости, тому ADB можливий тільки по мережі; вмикається з додатка через root.
-- [ ] Перемикач «Налагодження по Wi-Fi» (`setprop service.adb.tcp.port`), показ IP ГП, тести ядра
-- [ ] Прибрати реальні IP з README і тестів (public_guard), зібрати APK 0.2.0
-- [ ] Перевірити на ГП: `adb connect` з ноутбука, вимкнення порту
-- [ ] 0.2.1: IP ГП не визначався (`getNetworkInterfaces()` = null без дозволу `INTERNET`, лог 2026-12-02) — брати адресу через root `ip -4 -o addr show`, тести розбору
+- [x] Перемикач «Налагодження по Wi-Fi» (`setprop service.adb.tcp.port`), показ IP ГП, тести ядра
+- [x] Прибрати реальні IP з README і тестів (public_guard), зібрати APK 0.2.0
+- [x] Перевірити на ГП: `adb connect` з ноутбука, вимкнення порту
+- [x] 0.2.1: IP ГП не визначався (`getNetworkInterfaces()` = null без дозволу `INTERNET`, лог 2026-12-02) — брати адресу через root `ip -4 -o addr show`, тести розбору
 
 ### Хук сирих кадрів Raise у logcat (погоджено 2026-12-02)
 Патч `com.syu.ms`: виклик `RawCanHook.onFrame([BII)V` перед `DataCanbus.sCanbus.onHandle(...)` у `CanbusTypeXP1.onReceive`; хук пише `Log.i("OpenFytCan", "RX <hex>")` у `try/catch`. Підпис — platform-ключем AOSP, якщо його відбиток збігається з підписом APK. Збірка й ключі — у приватному репо / поза Git.
@@ -48,3 +48,13 @@
 - [x] `patcher/smali_hooks/org/openfyt/canbus/RawCanHook.smali` (`onFrame([BII)V`, logcat), перевірка `public_guard`
 - [ ] Опційно: хук TX у `CanbusTypeXP1.write`
 - [x] README патчера; `docs/UART_PROTOCOL.md` — контрольна сума підтверджена
+
+### Collector 0.2.2 і розбір логу хука (погоджено 2026-12-02)
+- [ ] Статус при «Стоп»: «зупинено користувачем» замість «помилка: read interrupted»; JVM-тест
+- [ ] `tools/hooklog2csv.py`: рядки `OpenFytCan` і `CAN … SOUL :` → CSV (час, cmd, len, дані, контрольна сума), фільтр за cmd; тести
+- [ ] Версія 0.2.2: тести, lint, збірка APK; README
+- [ ] Встановити на ГП (окреме погодження)
+
+## Етап 6: Пасивний запис шини CAN (погоджено 2026-12-02)
+Canbox Raise на Megane II передає лише кнопки керма; треба з'ясувати, що є на шині. Аналіз — у приватному репо.
+- [ ] Скрипт порівняння запису шини з маркерами дій (`tools/`), тести
