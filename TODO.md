@@ -41,3 +41,10 @@
 - [ ] Прибрати реальні IP з README і тестів (public_guard), зібрати APK 0.2.0
 - [ ] Перевірити на ГП: `adb connect` з ноутбука, вимкнення порту
 - [ ] 0.2.1: IP ГП не визначався (`getNetworkInterfaces()` = null без дозволу `INTERNET`, лог 2026-12-02) — брати адресу через root `ip -4 -o addr show`, тести розбору
+
+### Хук сирих кадрів Raise у logcat (погоджено 2026-12-02)
+Патч `com.syu.ms`: виклик `RawCanHook.onFrame([BII)V` перед `DataCanbus.sCanbus.onHandle(...)` у `CanbusTypeXP1.onReceive`; хук пише `Log.i("OpenFytCan", "RX <hex>")` у `try/catch`. Підпис — platform-ключем AOSP, якщо його відбиток збігається з підписом APK. Збірка й ключі — у приватному репо / поза Git.
+- [ ] `inject_patch.py`: вставка перед заданим викликом у методі, кілька регістрів (`invoke-static {vA, vB, vC}` / `/range`), тести
+- [ ] `patcher/smali_hooks/org/openfyt/canbus/RawCanHook.smali` (`onFrame([BII)V`, logcat), перевірка `public_guard`
+- [ ] Опційно: хук TX у `CanbusTypeXP1.write`
+- [ ] README патчера; `docs/UART_PROTOCOL.md` — контрольна сума підтверджена
